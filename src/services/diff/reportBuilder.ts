@@ -4,7 +4,7 @@ import type {
   ChangedRiskItem,
   Chunk,
 } from '../../types/index.js';
-import { matchChunks } from './matcher.js';
+import { matchChunks, matchChunksBySimilarity } from './matcher.js';
 import { generateDiffSnippet, isSignificantlyDifferent } from './textDiff.js';
 import { guessChunkTitle, getChunkExcerpt } from '../parsing/chunker.js';
 
@@ -26,13 +26,22 @@ export interface BuildReportInput {
   };
   latestChunks: Chunk[];
   priorChunks: Chunk[];
+  latestEmbeddings?: number[][];
+  priorEmbeddings?: number[][];
 }
 
 /**
  * Build a risk diff report from matched chunks
  */
 export function buildRiskDiffReport(input: BuildReportInput): RiskDiffReport {
-  const { matched, unmatched } = matchChunks(input.priorChunks, input.latestChunks);
+  // Use semantic matching when embeddings are provided, else fall back to Levenshtein
+  const { matched, unmatched } =
+    input.latestEmbeddings && input.priorEmbeddings
+      ? matchChunksBySimilarity(
+          input.priorChunks, input.latestChunks,
+          input.priorEmbeddings, input.latestEmbeddings
+        )
+      : matchChunks(input.priorChunks, input.latestChunks);
 
   // Classify matched chunks as changed or unchanged
   const changedItems: ChangedRiskItem[] = [];

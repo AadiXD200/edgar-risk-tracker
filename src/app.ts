@@ -3,6 +3,8 @@ import { getEnv } from './config/env.js';
 import healthRoutes from './routes/health.js';
 import reportsRoutes from './routes/reports.js';
 import jobsRoutes from './routes/jobs.js';
+import searchRoutes from './routes/search.js';
+import companiesRoutes from './routes/companies.js';
 import pino from 'pino';
 
 const env = getEnv();
@@ -55,6 +57,8 @@ export async function buildApp() {
   await app.register(healthRoutes, { prefix: '/api/v1' });
   await app.register(reportsRoutes, { prefix: '/api/v1/reports' });
   await app.register(jobsRoutes, { prefix: '/api/v1/jobs' });
+  await app.register(searchRoutes, { prefix: '/api/v1/search' });
+  await app.register(companiesRoutes, { prefix: '/api/v1/companies' });
 
   return app;
 }

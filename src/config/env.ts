@@ -8,6 +8,7 @@ const envSchema = z.object({
   SEC_USER_AGENT: z.string().min(1).default('EDGARRiskTracker/0.1 (test@example.com)'),
   SEC_RATE_LIMIT_RPS: z.coerce.number().int().positive().default(5),
   SEC_MAX_CONCURRENCY: z.coerce.number().int().positive().default(3),
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

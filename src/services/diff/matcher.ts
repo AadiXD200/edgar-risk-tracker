@@ -1,4 +1,5 @@
 import type { Chunk } from '../../types/index.js';
+import { cosineSimilarity } from '../embeddings/embeddingService.js';
 
 export interface MatchedChunk {
   before: Chunk;
@@ -68,6 +69,52 @@ export function matchChunks(
         chunk: afterChunks[i],
         type: 'new',
       });
+    }
+  }
+
+  return { matched, unmatched };
+}
+
+/**
+ * Semantic chunk matching using pre-computed embeddings.
+ * Preferred over matchChunks() when embeddings are available —
+ * catches semantically equivalent risks with different wording.
+ */
+export function matchChunksBySimilarity(
+  beforeChunks: Chunk[],
+  afterChunks: Chunk[],
+  beforeEmbeddings: number[][],
+  afterEmbeddings: number[][],
+  threshold = 0.70
+): { matched: MatchedChunk[]; unmatched: UnmatchedChunk[] } {
+  const matched: MatchedChunk[] = [];
+  const unmatched: UnmatchedChunk[] = [];
+  const usedAfter = new Set<number>();
+
+  for (let bi = 0; bi < beforeChunks.length; bi++) {
+    let bestSim = threshold;
+    let bestIdx = -1;
+
+    for (let ai = 0; ai < afterChunks.length; ai++) {
+      if (usedAfter.has(ai)) continue;
+      const sim = cosineSimilarity(beforeEmbeddings[bi], afterEmbeddings[ai]);
+      if (sim > bestSim) {
+        bestSim = sim;
+        bestIdx = ai;
+      }
+    }
+
+    if (bestIdx >= 0) {
+      matched.push({ before: beforeChunks[bi], after: afterChunks[bestIdx], similarity: bestSim });
+      usedAfter.add(bestIdx);
+    } else {
+      unmatched.push({ chunk: beforeChunks[bi], type: 'removed' });
+    }
+  }
+
+  for (let ai = 0; ai < afterChunks.length; ai++) {
+    if (!usedAfter.has(ai)) {
+      unmatched.push({ chunk: afterChunks[ai], type: 'new' });
     }
   }
 
