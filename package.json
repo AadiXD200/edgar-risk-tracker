@@ -1,0 +1,53 @@
+{
+  "name": "edgar-risk-tracker",
+  "version": "0.1.0",
+  "description": "Backend for tracking SEC EDGAR Risk Factors changes",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "migrate": "tsx scripts/migrate.ts",
+    "docker:up": "docker-compose -f docker/docker-compose.yml up -d",
+    "docker:down": "docker-compose -f docker/docker-compose.yml down",
+    "lint": "eslint src --ext .ts"
+  },
+  "keywords": [
+    "edgar",
+    "sec",
+    "risk-factors",
+    "10-k"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/cors": "^11.2.0",
+    "bottleneck": "^2.19.5",
+    "bullmq": "^5.4.0",
+    "cheerio": "^1.0.0",
+    "diff-match-patch": "^1.0.5",
+    "fastify": "^4.26.0",
+    "ioredis": "^5.3.2",
+    "p-limit": "^5.0.0",
+    "pg": "^8.11.3",
+    "pino": "^8.19.0",
+    "pino-pretty": "^10.3.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/diff-match-patch": "^1.0.7",
+    "@types/node": "^20.11.5",
+    "@types/pg": "^8.10.9",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@vitest/coverage-v8": "^1.2.0",
+    "eslint": "^8.56.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  }
+}
