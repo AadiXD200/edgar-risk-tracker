@@ -97,6 +97,8 @@ function computeSimilarity(chunk1: Chunk, chunk2: Chunk): number {
  * Compute string similarity using Levenshtein distance
  * Returns a value between 0 and 1
  */
+const MAX_LEVENSHTEIN_INPUT = 500;
+
 function stringSimilarity(str1: string, str2: string): number {
   if (str1 === str2) {
     return 1.0;
@@ -106,9 +108,9 @@ function stringSimilarity(str1: string, str2: string): number {
     return 0.0;
   }
 
-  // Normalize strings
-  const s1 = str1.toLowerCase().trim();
-  const s2 = str2.toLowerCase().trim();
+  // Normalize and cap length to keep Levenshtein O(n²) manageable
+  const s1 = str1.toLowerCase().trim().substring(0, MAX_LEVENSHTEIN_INPUT);
+  const s2 = str2.toLowerCase().trim().substring(0, MAX_LEVENSHTEIN_INPUT);
 
   // Use Levenshtein distance
   const distance = levenshteinDistance(s1, s2);

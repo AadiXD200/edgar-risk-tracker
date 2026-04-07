@@ -1,6 +1,5 @@
 import { FastifyPluginAsync } from 'fastify';
 import * as jobsRepo from '../db/repositories/jobsRepo.js';
-import { riskDiffQueue } from '../queue/index.js';
 
 const jobsRoutes: FastifyPluginAsync = async (fastify) => {
   // GET /api/v1/jobs/:id

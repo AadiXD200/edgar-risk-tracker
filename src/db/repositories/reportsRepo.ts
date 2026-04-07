@@ -72,6 +72,20 @@ export async function getLatestReport(
 }
 
 /**
+ * List recent reports (for discovery/demo)
+ */
+export async function listReports(limit: number = 20, offset: number = 0): Promise<Report[]> {
+  const result = await query<Report>(
+    `SELECT * FROM reports ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+    [limit, offset]
+  );
+  return result.rows.map((row) => ({
+    ...row,
+    payload: row.payload as unknown as RiskDiffReport,
+  }));
+}
+
+/**
  * Check if report exists for given filing pair
  */
 export async function getReportByFilings(

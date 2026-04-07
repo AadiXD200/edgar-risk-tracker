@@ -96,9 +96,16 @@ export function generateDiffSnippet(
     }
   }
 
-  // Truncate if too long
+  // Truncate safely — don't cut inside an open HTML tag
   if (snippet.length > maxLength) {
-    snippet = snippet.substring(0, maxLength) + '...';
+    let cutAt = maxLength;
+    // Walk back until we're not inside a tag
+    const openTag = snippet.lastIndexOf('<', cutAt);
+    const closeTag = snippet.lastIndexOf('>', cutAt);
+    if (openTag > closeTag) {
+      cutAt = openTag;
+    }
+    snippet = snippet.substring(0, cutAt) + '...';
   }
 
   return snippet;

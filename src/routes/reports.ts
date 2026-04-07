@@ -75,6 +75,29 @@ const reportsRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // GET /api/v1/reports?limit=20&offset=0
+  fastify.get('/', async (request, reply) => {
+    const { limit = '20', offset = '0' } = request.query as Record<string, string>;
+    try {
+      const reports = await reportsRepo.listReports(
+        Math.min(parseInt(limit, 10) || 20, 100),
+        parseInt(offset, 10) || 0
+      );
+      return reply.send(
+        reports.map((r) => ({
+          id: r.id,
+          cik: r.cik,
+          ticker: r.payload.company.ticker,
+          name: r.payload.company.name,
+          summary: r.payload.summary,
+          created_at: r.createdAt,
+        }))
+      );
+    } catch {
+      return reply.send([]);
+    }
+  });
+
   // GET /api/v1/reports/:id
   fastify.get<{ Params: { id: string } }>('/:id', async (request, reply) => {
     const { id } = request.params;
